@@ -5808,7 +5808,7 @@ class TestRecentGap:
         values = np.random.default_rng(1).uniform(-1, 1, size=(40, 6))
         plain, scaled = (_recent_gap(v, [0, 3], 4) for v in (values, values * scale))
         for name in ("recent", "earlier"):
-            assert scaled[name] == pytest.approx(plain[name] * scale, rel=1e-9)
+            assert scaled[name] == pytest.approx(plain[name] * scale, rel=1e-9, abs=0)
 
     def test_constant_panel(self):
         assert _recent_gap(np.zeros((40, 6)), [0], 4) == {"recent": 0.0, "earlier": 0.0}

@@ -184,9 +184,10 @@ With 20 of 50 markets named and a 5% test:
      - 38%
 
 Two panels show how a rule can go wrong, not how often it will for you. **Passing both
-size checks rules out gross problems only**: they stopped nearly all of the growth
-lists in the claims data, but passed more than half of them in the sales data, and
-about half of those that passed found a false effect.
+size checks rules out gross problems only**: of the lists named entirely for
+weak or strong recent growth, they stopped nearly all in the claims data but passed more
+than half in the sales data, and about half of those that passed found a false effect.
+Of the half-and-half lists they passed 52% in the claims data and 89% in the sales data.
 
 ``diagnose_design`` cannot know why a market was chosen, so it does not judge the
 list. It reports ``recent_gap``: the named markets' average minus the others', over the
