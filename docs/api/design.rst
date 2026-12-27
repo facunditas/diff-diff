@@ -122,10 +122,84 @@ same reason).
 candidate sets on this same history (keeping the set with the smallest minimum
 detectable effect, say), the rejection rates and the minimum detectable effect
 are in-sample and optimistic, even though both checks pass. Choose the set on
-one part of the history and diagnose it on another: pass ``diagnose_design``
-only the rows of the periods that the choice did not use. Chen, Longfils and
-Remy (2021) split the pre-period the same way, because "if the pairing data
-... is reused for the RMSE evaluation, RMSE may be under-estimated".
+the earlier part of the history and diagnose it on the later part, up to the
+launch: pass ``diagnose_design`` only the rows of the periods that the choice
+did not use. Chen, Longfils and Remy (2021) also use separate periods for choosing
+and evaluating, because "if the pairing data ... is reused for the RMSE evaluation,
+RMSE may be under-estimated". The order is this library's advice and differs from
+theirs: they pair on the most recent weeks and evaluate on earlier ones. Diagnosing
+the later part means that the diagnosis covers the weeks that become the campaign's
+baseline.
+
+**How the markets were chosen.** In practice some markets are always in (the
+largest ones, say) and others are picked for many reasons. That is workable, with
+these points in mind:
+
+- *Markets that must be in* can be used. Naming the two largest markets and drawing
+  the rest at random did no visible harm in the real data below. Outcomes in totals
+  are a risk with markets of very different size, because a large market's total
+  moves more with the season. Outcomes per capita or in logs remove that mismatch
+  only if the outcome scales with size, and they change what is estimated: a log
+  outcome gives a relative effect.
+- *The estimate is the effect in the named markets*, not a national effect. With
+  one adoption period each named market counts equally by default; in a rollout the
+  default ``CallawaySantAnna`` average gives markets of earlier waves more weight.
+- *Recent results are a risky reason.* "Pick the markets that are down" is a common
+  rule of thumb. Part of a recent dip or rise usually reverses on its own
+  (regression to the mean, see Daw and Hatfield 2018), and the campaign estimate
+  includes that reversal. A level over a long period, such as a year, is a safer
+  reason. A trend of the markets' own continues, and biases the estimate too.
+- *Whole regions* are risky when their markets share shocks: the campaign estimate
+  moves with the region, and standard errors clustered on the market do not show it.
+  Spread the markets over regions where you can.
+- *Searching many sets* for the smallest detectable effect makes the planned power
+  optimistic (72% realized against 80% planned in the simulations).
+- *Write down why each market was chosen* before the campaign starts.
+
+To see what such rules can cost, the library's benchmarks replay them on two real
+weekly panels in periods without a campaign, so that every effect found is false.
+With 20 of 50 markets named and a 5% test:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 25 25
+
+   * - Markets named
+     - Spirits sales, Iowa counties
+     - Unemployment claims, U.S. states
+   * - at random
+     - 5%
+     - 5%
+   * - the two largest, the rest at random
+     - 6%
+     - 5%
+   * - half for weak recent growth, half at random
+     - 20%
+     - 17%
+   * - all for weak recent growth
+     - 46%
+     - 33%
+   * - all for strong recent growth
+     - 49%
+     - 38%
+
+Two panels show how a rule can go wrong, not how often it will for you. **Passing both
+size checks rules out gross problems only**: they stopped nearly all of the growth
+lists in the claims data, but passed more than half of them in the sales data, and
+about half of those that passed found a false effect.
+
+``diagnose_design`` cannot know why a market was chosen, so it does not judge the
+list. It reports ``recent_gap``: the named markets' average minus the others', over the
+last ``n_pre`` periods and over the periods before, in the units of the outcome.
+``summary()`` and the lock also say how far a plain 2x2 difference-in-differences on
+all ``n_pre`` periods would move if the gap went back to its earlier level by itself.
+Compare its size with the minimum detectable effect. An estimator with another baseline
+can move differently, even the other way: ``CallawaySantAnna`` compares with the last
+period before the start.
+It is a description, not a test: a small gap is no proof, and a large one does not say
+that the markets are wrong. It describes the end of the panel you pass, so pass data up
+to the launch. The numbers are in the Methodology Registry, ``Note (recent gap of
+declared units)``.
 
 **A rollout in waves.** When the declared units start at different times, pass a
 dict from each adoption period to its units, with the same periods in
@@ -281,8 +355,9 @@ warning says so. Because the dates are common to every estimator, choosing on
 them overstated the chosen estimator's power only slightly in the library's
 simulations; the warning quotes the bound (Methodology Registry, ``Note (lock
 rerun with declared units)``). The lock also records the declared units,
-``n_pre``, a fingerprint of each diagnosed period and both size checks
-(``size_checks``). :meth:`~diff_diff.DesignLock.fit` then fits the window each
+``n_pre``, a fingerprint of each diagnosed period, both size checks
+(``size_checks``) and ``recent_gap``, so the caveat travels with the plan;
+the reconciliation does not compare that last one. :meth:`~diff_diff.DesignLock.fit` then fits the window each
 placebo fit used - ``n_pre`` periods before the real adoption and the post
 periods from it - and warns when it leaves periods of the data out; the
 reconciliation adds the declared units and ``n_pre`` to its checks and compares
