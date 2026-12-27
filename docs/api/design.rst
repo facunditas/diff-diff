@@ -157,15 +157,37 @@ these points in mind:
 - *Write down why each market was chosen* before the campaign starts.
 
 To see what such rules can cost, the library's benchmarks replay them on two real
-weekly panels in periods without a campaign, so that every effect found is false.
-With 20 of 50 markets named and a 5% test:
+weekly panels, pretending that a campaign started at each of hundreds of past dates.
+None did, so every effect found is false. The average "lift" with 20 of 50 markets
+named:
 
 .. list-table::
    :header-rows: 1
    :widths: 50 25 25
 
    * - Markets named
-     - Spirits sales, Iowa counties
+     - Spirits orders, Iowa counties
+     - Unemployment claims, U.S. states
+   * - at random
+     - 0%
+     - 0%
+   * - all for weak recent growth
+     - about +10%
+     - about +5%
+   * - all for strong recent growth
+     - about -10%
+     - about -5%
+
+Seasons that differ by market are part of this, but not all: naming the markets that
+are weakest against the same weeks a year before still gives about +8% and +2%. And
+how often a 5% test calls the false effect real:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 25 25
+
+   * - Markets named
+     - Spirits orders, Iowa counties
      - Unemployment claims, U.S. states
    * - at random
      - 5%

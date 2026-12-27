@@ -1451,6 +1451,19 @@ class TestChoiceOfUnitsEvidence:
             assert 100 * cell["passes"]["mean"] == pytest.approx(passes, abs=0.51)
             assert 100 * cell["false_effects"]["mean"] == pytest.approx(rate, abs=0.051)
 
+    def test_real_mean_estimates(self, real_study):
+        for rule, quoted in (
+            ("random", (-0.1, 0.0)),
+            ("lowgrowth", (10.0, 4.8)),
+            ("highgrowth", (-10.0, -5.1)),
+            ("halfgrowth", (5.8, 2.7)),
+            ("lowyoy", (8.2, 2.4)),
+            ("highyoy", (-7.8, -2.5)),
+        ):
+            for panel, value in zip(("iowa_sales", "state_claims"), quoted):
+                found = real_study["cells"][f"{panel}_{rule}_K20"]["mean_estimate"]["mean"]
+                assert 100 * found == pytest.approx(value, abs=0.051), (panel, rule)
+
     def test_real_lists_that_pass_and_regions(self, real_study):
         cells = real_study["cells"]
         weak = cells["iowa_sales_lowgrowth_K20"]["false_effects_when_passing"]["mean"]
